@@ -1,6 +1,6 @@
 ---
 name: brand
-description: Use for any UI work on Accountable to apply the project’s brand guidelines.
+description: Accountable's fonts, colors and tone. Use for any UI work.
 ---
 
 # Brand

@@ -1,0 +1,39 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agent-guard-env.mjs\"",
+            "commandWindows": "node \"$(git rev-parse --show-toplevel)/scripts/agent-guard-env.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__playwright__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agent-guard-playwright-folder.mjs\"",
+            "commandWindows": "node \"$(git rev-parse --show-toplevel)/scripts/agent-guard-playwright-folder.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/scripts/agent-check-on-stop.mjs\"",
+            "timeout": 180,
+            "statusMessage": "Running npm run check:quick",
+            "commandWindows": "node \"$(git rev-parse --show-toplevel)/scripts/agent-check-on-stop.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -37,7 +37,7 @@ When you help a student on this route:
 
 ## Models and usage limits
 
-Ed records with Claude Opus, the largest model, on a larger plan. On a smaller plan, such as Claude Pro ([claude.com/pricing](https://claude.com/pricing)), recommend the agent's medium-size model: Sonnet in Claude Code (choose it with `/model`), or the equivalent in another agent. It handles the course's builds and leaves room in the plan's limits.
+Ed records with Claude Opus, the largest model, on a larger plan. For course builds, start with Sonnet in Claude Code on a smaller plan such as [Claude Pro](https://claude.com/pricing), or GPT-6.2 Sol (`gpt-6.2-sol`) in Codex. For shorter, more focused tasks suited to Haiku in Claude Code, use GPT-6 Luna (`gpt-6-luna`) in Codex. Choose a model your client and plan offer. [Codex model guide](https://learn.chatgpt.com/docs/models#recommended-models)
 
 The heaviest day of Week 1 is Day 3, when the agent builds the MVP: about four hours of agent time in all, nearly two of them for the build. On Opus, Ed's Day 3 used roughly a third of a Claude Pro plan's weekly allowance. Sonnet uses less of it.
 

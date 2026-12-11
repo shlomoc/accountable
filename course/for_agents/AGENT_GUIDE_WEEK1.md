@@ -51,7 +51,7 @@ The prompts and commit commands are in `course/instructions/week1day3.md`. The s
 
 **Watch out for:**
 
-- **Usage limits:** Day 3 is the heaviest day of the week. On a smaller plan, such as Claude Pro, use Sonnet or the equivalent, and if a limit stops the build, wait for the reset and carry on in the same session ("Models and usage limits" in `course/for_agents/AGENT_COURSE_GUIDE.md`).
+- **Usage limits:** Day 3 is the heaviest day of the week. Use Sonnet in Claude Code on a smaller plan or GPT-6.2 Sol in Codex. If a limit stops the build, wait for the reset and carry on in the same session ("Models and usage limits" in `course/for_agents/AGENT_COURSE_GUIDE.md`).
 - **The agent may commit its own work,** for example after each phase when `plan.md` calls each phase a commit point. That's fine. "If the agent has committed" in `course/for_agents/AGENT_GIT_GUIDE.md` explains what to do.
 - **The review can find Important bugs that every test missed.** That's what the stage is for, and it doesn't mean the build failed. The agent fixes them before the merge.
 
@@ -88,8 +88,8 @@ The student adds two subagents to Accountable, then takes one change through all
 
 **Part 1, subagents,** on a branch called `subagents`. The agent creates two project subagents and tries each one:
 
-- **reviewer:** reviews the changes on a branch with `docs/REVIEW.md`, reports findings by severity and changes nothing. It runs on a different model from the student's session: Sonnet, or Haiku if the session already runs Sonnet.
-- **ui-check:** opens the running app with the Playwright MCP server, takes a screenshot of each page and checks it against the brand skill and the spec. It runs on Sonnet.
+- **reviewer:** reviews the changes on a branch with `docs/REVIEW.md`, reports findings by severity and changes nothing. For a second model's perspective, use Sonnet in Claude Code or GPT-6.2 Sol in Codex. If the parent already uses that model, use Haiku in Claude Code or GPT-6 Luna in Codex for a focused review.
+- **ui-check:** opens the running app with the Playwright MCP server, takes a screenshot of each page and checks it against the brand skill and the spec. Use Sonnet in Claude Code or GPT-6.2 Sol in Codex.
 
 Then the agent makes CI quicker: `.github/workflows/ci.yml` runs `npm run check:quick` instead of `npm run check`, so the end-to-end tests, which took most of each run's 15 minutes, run only on the student's computer.
 
@@ -101,10 +101,10 @@ Ed builds the change with an agent team on camera as a demo. Students build it i
 
 - **Subagents in other coding agents:** use that agent's own kind of subagent, saved in the project, and say so if it has none.
 - **New subagents need a restart:** Claude Code only loads a new `.claude/agents/` folder when a session starts, so after creating the first subagents the student exits and starts Claude Code again before trying them.
-- **The reviewer's model:** if the student's session already runs Sonnet, the reviewer uses Haiku, so a different model checks the work.
+- **The reviewer's model:** for a second model's perspective, state the model in the request or set it in the agent definition. The Codex definitions in this repo inherit the parent model by default.
 - **The reviewer and hooks:** Claude Code can't limit a subagent's Bash to some commands through its tool list, so the agent may add a hook that lets the reviewer run only commands that read. The hook must still let it search (`grep`, `git show`, `git grep`), or its reviews miss things. Agent-file hooks only run once the folder is trusted.
 - **ui-check's screenshots:** they belong in `.playwright-mcp/`, which git ignores. Screenshots in the project root would be committed by the next `git add .`.
-- **ui-check's model:** its file sets Sonnet. Without a model in its file it runs on the session's model, and checking every page in both modes can take 10 to 40 minutes on Opus.
+- **ui-check's model:** the Claude Code definition sets Sonnet. With the Codex definition, ask for GPT-6.2 Sol when you want to override the parent model. Checking every page in both modes can take 10 to 40 minutes on Opus.
 - **Quicker CI:** take out any step that only the end-to-end tests needed, such as installing Playwright's Chromium or uploading the Playwright report, and update the docs that describe CI (`AGENTS.md`, the spec, `docs/STATUS.md`). With CI leaving them out, `npm run check` on the student's computer is the only run of the end-to-end tests, so the student runs it before each merge, as the instructions do at Test.
 - **`.env`:** the hooks stop the agent from reading or editing `.env`, so the student writes it. Never ask them to paste its values into the chat.
 - **`npm run check` fails at its gitleaks step once `.env` exists:** gitleaks reads the publishable key in `.env` as an API key. Day 4's checks prompt now asks for the git-ignored `.env` to be allowed, but a build from before that change may not allow it. The fix is in `.gitleaks.toml`: allow the git-ignored `.env` and nothing else. Ask the student before changing it, since AGENTS.md says not to loosen a setting without asking.
