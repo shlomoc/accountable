@@ -47,7 +47,13 @@ lefthook.yml                      the git pre-commit hook
 .github/workflows/ci.yml          CI: gitleaks, then npm run check:quick, on every push
 .claude/settings.json             the coding agent's permissions and hooks
 .claude/agents/                   reviewer.md and ui-check.md, the coding agent's two subagents
-.claude/skills/brand/SKILL.md     the brand skill: fonts, colors and tone
+.claude/skills/brand/SKILL.md     loads the shared brand skill for Claude Code
+.agents/skills/                  shared brand and frontend-design skills
+skills-lock.json                  frontend-design skill source and revision
+.codex/config.toml                Codex permissions and Playwright MCP setup
+.codex/hooks.json                 Codex hooks for file protection, Playwright filenames and turn-end checks
+.codex/agents/                    reviewer.toml and ui-check.toml, the Codex project subagents
+.codex/rules/default.rules        Codex allow rules for npm and uv commands
 .mcp.json                         the Playwright MCP server, which ui-check uses
 shared/                           expected-revenue-cases.json and website-cases.json, read by both unit test suites
 scripts/
@@ -144,7 +150,7 @@ Versions were checked on 2026-10-31. All of them accept React 19.3, and Tailwind
 | Checking tokens | PyJWT, with `cryptography` for Supabase's signing keys |
 | Frontend tools | `typescript`, `@vitejs/plugin-react`, `@tailwindcss/vite` |
 | Test tools | Vitest, `@vitest/coverage-v8`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom`, `pytest`, `pytest-cov`, `httpx`, `@playwright/test` |
-| Code checks | Prettier, ESLint 9 with `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`, ruff, ty, gitleaks, lefthook for the git hook, GitHub Actions for CI |
+| Code checks | Prettier, ESLint 9 with `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`, ruff, ty, gitleaks, Betterleaks 1.x, lefthook for the git hook, GitHub Actions for CI |
 
 - **Fonts:** the brand skill says Google Fonts. The npm packages hold the same fonts, so they look the same and work offline (C2).
 - **Drag and drop:** `@dnd-kit/core` was last released in December 2024, though it's still by far the most used, at about 40 million downloads a week. Its successor, `@dnd-kit/react`, is active but was still at 0.5.3 when checked. Accountable uses the stable package, whose React range covers React 19.

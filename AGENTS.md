@@ -17,6 +17,10 @@ Update `docs/STATUS.md` when you finish a piece of work. If the work adds or cha
 
 The project owner makes the commits. Don't commit unless asked, and don't put commits in a plan.
 
+## Project subagents
+
+When asked to use `reviewer` or `ui-check`, run the named project subagent. Codex definitions are in `.codex/agents/` and Claude Code definitions are in `.claude/agents/`. Give `reviewer` the branch, commit or range if one was named. Give `ui-check` the local browser address and confirm it uses a temporary database.
+
 ## Working on this computer
 
 The working tree holds the owner's uncommitted work, and `data/accountable.db` holds their records. Git can't give either back, so leave both as you found them.
@@ -37,6 +41,6 @@ Pytest and Playwright refuse to start on their own, because `npm test` is what s
 
 In an end-to-end test, wait for the exact thing the next step needs, such as the row it scrolls to or the reply to the save it checks. A wait for the page to load or the network to go quiet returns at once on a page that has already loaded, so the test passes on its own and fails under the load of a full run.
 
-Hooks run some of this for you. Before each commit, lefthook formats the staged files, then runs the lint, type and secrets checks; don't skip it with `--no-verify`. When you finish a turn, a hook runs `npm run check:quick` and sends any failure back to you, once. Another hook stops any edit to `.env`, including any shell command that names it.
+Hooks run some of this for you. Before each commit, lefthook formats the staged files, then runs lint, type checks and Betterleaks 1.x; don't skip it with `--no-verify`. When you finish a turn, a hook runs `npm run check:quick` and sends any failure back to you, once. Another hook stops any edit to `.env`, including any shell command that names it.
 
 On every push, GitHub Actions runs gitleaks and then `npm run check:quick`, from `.github/workflows/ci.yml`. CI leaves out the end-to-end tests, so a green CI run doesn't replace running `npm run check` yourself. The end-to-end tests leave a report, with a screenshot of each failure, in `playwright-report/`.

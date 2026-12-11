@@ -23,12 +23,12 @@ git checkout -b subagents
 
 ### Create two subagents
 
-The reviewer runs on Sonnet, so that a different model from your session's checks the work. If your session already runs Sonnet, change the reviewer's "Sonnet" to "Haiku" in the prompt. ui-check runs on Sonnet too. On a larger model, checking every page can take up to 40 minutes.
+Choose the models for your coding agent in the prompt below. For a second model's perspective on a focused review, switch the reviewer to Haiku in Claude Code if your session already runs Sonnet, or to GPT-6 Luna in Codex if your session already runs GPT-6.2 Sol. Keep ui-check on Sonnet or GPT-6.2 Sol. On a larger model, checking every page can take up to 40 minutes. [Codex subagent model guide](https://learn.chatgpt.com/docs/agent-configuration/subagents#choosing-models-and-reasoning)
 
 ```
-Create two project subagents for this coding agent:
-- reviewer: reviews the changes on a branch with docs/REVIEW.md and reports its findings by severity. It reads files and runs commands that only read, such as git diff, git log, git show and grep, and it never changes anything. It runs on Sonnet.
-- ui-check: checks the running app in the browser with the Playwright MCP server. It opens each page, takes a screenshot, checks it against the brand skill and docs/spec.md, and reports anything off-brand or broken. It saves its screenshots in .playwright-mcp/, which git ignores, and it doesn't change any code. It runs on Sonnet.
+Create two project subagents for this coding agent. Use Sonnet in Claude Code or GPT-6.2 Sol (gpt-6.2-sol) in Codex for both, unless I specify a different reviewer model.
+- reviewer: reviews the changes on a branch with docs/REVIEW.md and reports its findings by severity. It reads files and runs commands that only read, such as git diff, git log, git show and grep, and it never changes anything.
+- ui-check: checks the running app in the browser with the Playwright MCP server. It opens each page, takes a screenshot, checks it against the brand skill and docs/spec.md, and reports anything off-brand or broken. It saves its screenshots in .playwright-mcp/, which git ignores, and it doesn't change any code.
 Leave the commits to me.
 ```
 
@@ -94,6 +94,8 @@ It ends with "All good. Your .env is ready." or lists what to fix.
 
 Supabase's MCP server lets your agent look at your project. Connect it read-only and to this one project, so your agent can read the database but can't change it. Changes to the database go through the app's migrations, which are in git.
 
+#### Claude Code
+
 1. Find your project's ref, the part of `SUPABASE_URL` before `.supabase.co`.
 2. In the terminal, in the `accountable` folder, run this with your own ref in place of `abcdefghijklmnopqrst`. Claude Code keeps the server for this folder on your computer only, so your project ref stays out of git.
 
@@ -103,7 +105,19 @@ claude mcp add --transport http supabase "https://mcp.supabase.com/mcp?project_r
 
 3. Restart Claude Code (`/exit`, then `claude`). Type `/mcp`, choose **supabase**, then **Authenticate**, and sign in to Supabase in the browser.
 
-With another coding agent, use the same address. Supabase's guide shows how to add it to each one: https://supabase.com/docs/guides/getting-started/mcp
+#### Codex
+
+In your terminal, replace `YOUR_PROJECT_REF` with the part of `SUPABASE_URL` before `.supabase.co` and run:
+
+```bash
+codex mcp add supabase --url "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true"
+```
+
+Codex saves the server in your user-level `~/.codex/config.toml`, outside the repo. If the browser sign-in hasn't started, run `codex mcp login supabase`. Complete sign-in in the browser, then start a fresh Codex session and use `/mcp` to check that `supabase` is connected. [Codex MCP commands](https://learn.chatgpt.com/docs/developer-commands#codex-mcp)
+
+If OAuth reports `Authorization server response missing required issuer` on an older Codex CLI, run `codex update`, check `codex --version`, and retry `codex mcp login supabase`. Version `0.172.0` includes the callback fix. To retry the login while keeping your installed version, run `npx --yes @openai/codex@0.172.0 mcp login supabase`. [Codex OAuth issue](https://github.com/openai/codex/issues/31573) · [Callback fix in 0.172.0](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/rmcp-client/src/perform_oauth_login.rs#L776-L789)
+
+With another coding agent, use the same project-scoped, read-only URL. [Supabase MCP setup guide](https://supabase.com/docs/guides/ai-tools/mcp)
 
 ### Plan
 

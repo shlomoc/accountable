@@ -1,5 +1,19 @@
 The MVP is built and its automated tests pass. `docs/spec.md` describes the whole product as it stands today, and `docs/TECH_STACK.md` has the stack. The MVP's intent and the build plan that was followed are in `docs/changes/mvp/`. Stage 6 is complete.
 
+## Day 4 merge
+
+Day 5 now includes the Day 4 branch's Codex setup and Betterleaks pre-commit scan. The shared brand skill lives in `.agents/skills/`, with a Claude Code entry that loads it for the existing `ui-check` subagent. The agent hooks retain Day 5's reviewer and browser guard behavior alongside the Codex patch guard.
+
+## Codex subagents
+
+Codex can use the project `reviewer` and `ui-check` roles from `.codex/agents/`. The reviewer follows `docs/REVIEW.md` with read-only commands. The UI checker uses the project Playwright MCP setup against a temporary local copy, reads the shared brand skill, and saves screenshots in `.playwright-mcp/`. The Codex hook reuses the existing Playwright filename guard. The Claude Code definitions are also available. The course and [testing spec](specs/testing.md#testing) document GPT-6.2 Sol for work that calls for Sonnet and GPT-6 Luna for focused work that calls for Haiku. Codex subagents inherit the parent model unless a different model is requested or configured.
+
+The [Day 5 course instructions](../course/instructions/week1day5.md#connect-your-agent-to-supabase-read-only) cover adding a project-scoped, read-only Supabase MCP server to Codex and retrying browser sign-in after the OAuth issuer error.
+
+## Earlier course branch setup
+
+The local `week1day3-end` branch brings the Day 2 setup commit into `week1day4-end`. It moves the brand guidelines into the shared [brand skill](../.agents/skills/brand/SKILL.md), adds the frontend-design skill and its lock file, and brings in the Codex Playwright MCP, filesystem permissions and command rules. The two branches' status notes are combined here. A trial merge of `week1day2-end` produced the same file tree as `week1day4-end`.
+
 ## Docs reorganized
 
 The docs are ready for future changes. `docs/intent.md` and `docs/plan.md` moved, unchanged, to `docs/changes/mvp/`, and each later change gets its own `docs/changes/<branch name>/`. `docs/spec.md` was rewritten to describe the whole product: it now holds the problem statement and the list of what's not in Accountable yet, and the decisions from its old Concerns list, the plan's layout rules and the lasting design points from the plan's Risks are folded into the requirements and design. `AGENTS.md` points to the spec first, and `docs/REVIEW.md` flags code the spec doesn't describe. No app code changed. `e2e/security.spec.ts` now looks for the spec's new title, "Spec: Accountable", when checking that Vite won't serve `docs/spec.md`, because the old title was gone and that check could no longer fail.
@@ -11,6 +25,8 @@ The docs are ready for future changes. `docs/intent.md` and `docs/plan.md` moved
 ## Code checks
 
 `npm run check` runs Prettier, ESLint (the recommended JavaScript, TypeScript, React Hooks and accessibility rules), ruff format, ruff check, a complexity limit of 15 per function, tsc, ty and gitleaks, then everything `npm test` runs, and fails if any of them fail. `npm run check:quick` leaves out the end-to-end and speed tests, and `npm run format` fixes the formatting. `npm test` now also fails if the unit tests cover less than 80% of the app code. gitleaks has to be installed separately, and the check says how if it's missing.
+
+The Day 4 setup on `week1day4-end` already included these commands and the instructions in `AGENTS.md`. The locked npm and Python dependencies were installed, along with gitleaks 8.30.1 through Homebrew.
 
 Everything the checks found was fixed in the code, with no rule turned off or loosened:
 
@@ -25,13 +41,9 @@ Everything the checks found was fixed in the code, with no rule turned off or lo
 
 ## Hooks
 
-Three hooks run the checks without anyone having to remember them:
-
-- **Before each commit:** lefthook formats the staged files and adds the changes to the commit, then runs ESLint, ruff check, tsc, ty and gitleaks. It leaves out the tests and takes a few seconds. `npm install` sets it up.
-- **When the coding agent finishes a turn:** a hook runs `npm run check:quick` and sends any failure back to the agent, once a turn, so it can't loop.
-- **Edits to `.env`:** a hook stops the agent's file tools on any file called `.env`, and any shell command that names it.
-
-Testing them showed that gitleaks only said how many secrets it found, not where, in the hook and in `npm run check` alike. Both now name the file and line, with the secret hidden. `npm run check:quick -- --failures-only` is new: it shows only what failed, and the agent's hook sends that.
+- **Before each commit:** Lefthook formats and restages staged files, then runs ESLint, ruff check, tsc, ty and Betterleaks 1.x. It skips tests. `npm install` installs the hook, and Betterleaks 1.x is available separately through Homebrew or the Betterleaks releases page.
+- **When the coding agent finishes a turn:** Codex and Claude Code use the same Stop script. It runs `npm run check:quick -- --failures-only`, sends failures back once per turn and lets the next stop through. Review and trust the new Codex hooks from `/hooks` in the Codex CLI.
+- **Edits to `.env`:** The agents block explicit edits and shell commands that name the file. For Codex patches, the guard checks add, update, delete and rename paths. `.env.example` remains editable.
 
 ## CI
 
@@ -81,7 +93,7 @@ Every screen was also walked in both modes at both sizes, on a temporary databas
 
 ## Subagents
 
-Built on the `subagents` branch. The coding agent has two subagents in `.claude/agents/`, and `docs/specs/testing.md` describes them:
+Built on the `subagents` branch for Claude Code. Its two definitions live in `.claude/agents/`, and `docs/specs/testing.md` describes them:
 
 - **reviewer** reviews a branch, a commit or a range against `docs/REVIEW.md` and reports Important findings and nits. It runs on Sonnet. A hook in its file lets its shell run only commands that read, such as `git diff`, `git log`, `git show`, `git grep` and `grep`, and stops anything that could write, such as `git checkout`, a redirect into a file or `$( )`.
 - **ui-check** checks each page of the running app in the browser, with the Playwright MCP server, against the brand skill and the spec, in light and dark mode, and reports what's broken or off-brand. It runs on Sonnet. It has no tools to edit files or type into the app, and a hook keeps every file it saves in `.playwright-mcp/`, which git ignores.

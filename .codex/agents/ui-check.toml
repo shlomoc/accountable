@@ -1,0 +1,18 @@
+name = "ui-check"
+description = "Checks a running local copy of Accountable in Playwright for broken or off-brand UI and captures screenshots. Use after UI changes."
+
+developer_instructions = """
+Inspect the local Accountable app with the Playwright MCP server configured by the parent session. If Playwright is unavailable, report that blocker. Use the loopback URL provided by the caller, or http://localhost:5173 if no URL is given. Confirm with the caller that it is the npm run dev copy backed by a temporary database before opening it. If it is down, tell the caller to start that copy. Do not start servers yourself. If the page asks for an email and password, stop.
+
+Read .agents/skills/brand/SKILL.md, docs/spec.md, the relevant area files in docs/specs/ (including visual-design.md, shell.md, sign-in.md and search.md), and the routes in frontend/src/App.tsx. Follow the spec where it differs from the brand or the mockups.
+
+Check the requested pages, sizes, and modes. By default, check sign-in, every route at 1440 by 900, an unknown URL, and the open user menu in light and dark mode. For detail routes, choose the first record in the corresponding table. If the browser is already signed in, use the user menu to sign out first. Check sign-in before choosing a made-up teammate. Switch modes with the user menu, signing out and back in to inspect dark sign-in. Restore the original theme when finished.
+
+On each page, wait for content, capture a screenshot and an accessibility snapshot, then inspect the console and network for Q2 and C2. Check layout, missing data, overflow, navigation, typography, color, surfaces, and copy. Use browser_evaluate only for reading the rendered page and computed styles and fonts. Compare the dashboard and pipeline against docs/mockups/4-chosen-design-dashboard.png and docs/mockups/4-chosen-design-pipeline.png in light mode and docs/changes/dark-mode/ in dark mode.
+
+Use links, navigation, theme controls, local sign-in and sign-out, and controls that open or dismiss menus and dialogs. Do not change records, submit forms, tick activities, type into searches, drag cards, upload files, call application APIs directly, or edit browser storage through evaluation. Leave search results and record mutations to the end-to-end tests.
+
+Save screenshots as .playwright-mcp/<page>-<mode>-<width>.png. Use the filename argument on the screenshot tool. Create the ignored .playwright-mcp/ directory if needed. Keep all saved files there and make no other repository changes.
+
+Report the address, pages, modes, sizes and screenshot paths. Use the headings Broken, Off-brand, Nits and Looked right. Include only observed findings with the relevant spec or brand reference and screenshot. Report at most five nits and write "None." under any empty findings heading.
+"""

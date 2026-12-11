@@ -1,6 +1,5 @@
-// What the coding agent's hooks decide, those in .claude/settings.json and in the subagents'
-// files in .claude/agents/, kept apart from reading the agent's message and answering it,
-// so that it can be tested.
+// What the Codex and Claude Code hooks decide, kept apart from
+// reading the agent's message and answering it, so that it can be tested.
 
 import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
@@ -26,6 +25,11 @@ export function isEnvFile(filePath) {
 }
 
 function envGuardReason(toolName, toolInput) {
+  if (toolName === "apply_patch") {
+    // Codex puts the patch in command. Only its file headers name edit targets.
+    const paths = (toolInput.command ?? "").matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm);
+    return [...paths].some(([, filePath]) => isEnvFile(filePath.trimEnd())) ? FILE_REASON : null;
+  }
   if (toolName === "Bash" || toolName === "PowerShell") {
     return NAMES_ENV.test(toolInput.command ?? "") ? COMMAND_REASON : null;
   }

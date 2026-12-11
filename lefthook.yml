@@ -43,7 +43,7 @@ pre-commit:
 
           - name: secrets
             run: >-
-              if ! command -v gitleaks > /dev/null; then
-              echo "The secrets check needs gitleaks, which isn't installed. Install it from https://github.com/gitleaks/gitleaks#installing and try again.";
+              if ! command -v betterleaks > /dev/null; then
+              echo "Install Betterleaks 1.x from https://github.com/betterleaks/betterleaks/releases to scan staged changes.";
               exit 1; fi;
-              gitleaks git --pre-commit --staged --redact --no-banner --verbose
+              betterleaks git --staged --redact=100 --no-banner --verbose

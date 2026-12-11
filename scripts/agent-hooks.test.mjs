@@ -76,6 +76,23 @@ describe("envGuardReply", () => {
       reply: null,
     });
   });
+
+  it.each([
+    "*** Add File: .env",
+    "*** Update File: frontend/.env",
+    "*** Delete File: backend/.env",
+    "*** Update File: notes.txt\n*** Move to: .ENV",
+  ])("blocks the Codex patch target %s", (header) => {
+    const command = `*** Begin Patch\n${header}\n*** End Patch\n`;
+    const { code, reply } = hook("agent-guard-env.mjs", { tool_name: "apply_patch", tool_input: { command } });
+    expect(code).toBe(0);
+    expect(denied(reply)).toBe(true);
+  });
+
+  it("allows a Codex patch that documents the environment file", () => {
+    const command = "*** Begin Patch\n*** Add File: .env.example\n+Copy this to .env.\n*** End Patch\n";
+    expect(envGuardReply({ tool_name: "apply_patch", tool_input: { command } })).toBeNull();
+  });
 });
 
 describe("readsOnly", () => {
