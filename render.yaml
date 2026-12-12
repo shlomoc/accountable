@@ -33,7 +33,7 @@ services:
         value: 0.13.6
       # Must be the team's time zone, which sets the backend's today. Render's servers run on UTC.
       - key: TZ
-        value: Europe/London
+        value: America/Los_Angeles
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL
